@@ -248,7 +248,7 @@
       @media (min-width: 48rem) { .sticky-bar { display: none; } footer { padding-bottom: 1.6rem; } }
     </style>
   </head>
-  <body>
+  <body id="top">
 
     <!-- HERO -->
     <header class="hero">
@@ -395,24 +395,24 @@
           <h2>Start your form <span class="accent">right now</span></h2>
           <p>Fill this out and send it to me. I will call you back to confirm, then build your form.</p>
         </div>
-        <form class="order-card" id="orderForm" novalidate>
+        <form action="https://formsubmit.co/chadp23@gmail.com" method="POST" class="order-card" id="orderForm" novalidate>
           <div class="form-error" id="formError" role="alert"></div>
           <div class="field">
             <label for="fName">Your name <span class="req">*</span></label>
-            <input type="text" id="fName" autocomplete="name" placeholder="Your full name" />
+            <input type="text" id="fName" name="Name" autocomplete="name" placeholder="Your full name" />
           </div>
           <div class="field">
             <label for="fBiz">Business name <span class="req">*</span></label>
-            <input type="text" id="fBiz" autocomplete="organization" placeholder="The name your customers know" />
+            <input type="text" id="fBiz" name="Business" autocomplete="organization" placeholder="The name your customers know" />
           </div>
           <div class="field">
             <label for="fPhone">Your phone number <span class="req">*</span></label>
-            <input type="tel" id="fPhone" autocomplete="tel" placeholder="The best number to reach you" />
+            <input type="tel" id="fPhone" name="Phone" autocomplete="tel" placeholder="The best number to reach you" />
             <p class="hint">I call this number to confirm your order.</p>
           </div>
           <div class="field">
             <label for="fEmail">Your email</label>
-            <input type="email" id="fEmail" autocomplete="email" placeholder="Optional, if you want a copy by email" />
+            <input type="email" id="fEmail" name="Email" autocomplete="email" placeholder="Optional, if you want a copy by email" />
           </div>
           <div class="field">
             <label for="fType">Which form do you want? <span class="req">*</span></label>
@@ -673,6 +673,7 @@
         lines.push("Website talk: " + site);
         if (notes) lines.push("Notes: " + notes);
 
+        sendLeadCopy('Lead Forms', 'New lead form order: ' + name, {Name:name, Business:biz, Phone:phone, Email:email, 'Form wanted':type, 'How many':qty, 'What they sell or do':sell, 'Send answers to':dest, 'Website talk':site, Notes:notes});
         lastOrderText = lines.join("\n");
         summaryText.textContent = lastOrderText;
         smsBtn.href = "sms:+12012821356?&body=" + encodeURIComponent(lastOrderText);
@@ -700,5 +701,51 @@
         document.body.removeChild(ta);
       }
     </script>
-  </body>
+  
+<script>
+/* Lead delivery: email copy plus a held backup copy, so a request is
+   never lost if one path has an off day. */
+function sendLeadCopy(site, subject, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  var held = fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+  var payload = {};
+  Object.keys(fields).forEach(function(k){ payload[k] = fields[k]; });
+  payload._subject = subject; payload._template = "table"; payload._captcha = "false";
+  var mailed = fetch("https://formsubmit.co/ajax/chadp23@gmail.com", {method:"POST", keepalive:true, headers:{"Content-Type":"application/json","Accept":"application/json"}, body:JSON.stringify(payload)}).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  return Promise.all([held, mailed]).then(function(r){ return r[0] || r[1]; });
+}
+function sendBackupCopy(site, fields){
+  var backup = new URLSearchParams();
+  backup.append("entry.352002762", site);
+  backup.append("entry.924682937", fields.Name || fields.name || "");
+  backup.append("entry.1775363810", fields.Contact || fields.contact || fields.Phone || fields.phone || fields.Email || fields.email || "");
+  backup.append("entry.455960284", Object.keys(fields).map(function(k){ return k + ": " + fields[k]; }).join("\n"));
+  return fetch("https://docs.google.com/forms/d/e/1FAIpQLSdEJhJ0q9ebuDiMkoEMeEXvPfKIYoY_2sV04X8zb50lu_VXyw/formResponse", {method:"POST", mode:"no-cors", keepalive:true, headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:backup.toString()}).then(function(){ return true; }).catch(function(){ return false; });
+}
+</script>
+
+<style>/* audit-dec8-tabs: signature side tabs */
+.audit-tab{position:fixed;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:8px;background:#141414;color:#fff;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:14px 7px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.audit-tab .vt{writing-mode:vertical-rl;line-height:1;white-space:nowrap}
+.audit-tab .arr{font-size:14px;line-height:1}
+.audit-tab-l{left:0;border-radius:0 10px 10px 0}
+.audit-tab-r{right:0;border-radius:10px 0 0 10px}
+</style>
+<a class="audit-tab audit-tab-l" href="#order" aria-label="Order Now, jump to the action section"><span class="vt">Order Now</span><span class="arr" aria-hidden="true">&#8595;</span></a>
+<a class="audit-tab audit-tab-r" href="#top" aria-label="Back to top"><span class="arr" aria-hidden="true">&#8593;</span><span class="vt">Back To Top</span></a>
+
+<style>/* audit-dec8-clearance: keep words clear of the fixed side tabs */
+@media (max-width:900px){
+  section{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .hero{padding-left:54px!important;padding-right:54px!important;box-sizing:border-box!important}
+  .wrap{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+</style>
+<style>/* audit-dec8-fix2 */@media (max-width:900px){#backToTop,#toTop,.back-to-top,.backtotop{display:none!important}}</style>
+<style>/* audit-dec8-desk */#backToTop,#toTop,.back-to-top,.backtotop{display:none!important}</style>
+</body>
 </html>
